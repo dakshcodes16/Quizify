@@ -12,7 +12,7 @@ BASE_DIR = Path(__file__).resolve().parent
 class Settings(BaseSettings):
     # ---- Groq ----
     groq_api_key: str = ""
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"
 
     # ---- JWT ----
     jwt_secret_key: str = "insecure-dev-secret-change-me"

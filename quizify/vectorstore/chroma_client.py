@@ -216,6 +216,24 @@ class VectorStore:
         except Exception:
             return []
 
+    def get_course_chunks(self, course_id: int, max_chunks: int = 10) -> List[str]:
+        """Retrieve chunks for a course, sampling across the entire document."""
+        try:
+            candidates = [
+                r for r in self.course_content._records.values()
+                if r["metadata"].get("course_id") == str(course_id)
+            ]
+            if not candidates:
+                return []
+            candidates.sort(key=lambda x: x["metadata"].get("chunk_index", 0))
+            if len(candidates) <= max_chunks:
+                return [c["document"] for c in candidates]
+            step = len(candidates) / max_chunks
+            sampled = [candidates[int(i * step)] for i in range(max_chunks)]
+            return [c["document"] for c in sampled]
+        except Exception:
+            return []
+
     # ---------- Concepts (duplicate prevention) ----------
     def add_concept(self, course_id: int, concept_text: str, metadata: Optional[Dict] = None) -> None:
         meta = {"course_id": str(course_id)}

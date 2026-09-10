@@ -266,15 +266,12 @@ def _render_quiz_generator(st):
 
         with get_db_session() as db:
             course = db.query(Course).filter_by(id=course_id).first()
-            topics = [t["topic"] for t in (course.extracted_concepts or [])]
+            raw_topics = [t["topic"] for t in (course.extracted_concepts or [])] if course else []
 
-        if not topics:
-            st.warning("This course has no extracted topics yet.")
-            return
-
+        topics = ["All Topics (Full Material)"] + raw_topics
         topic = st.selectbox("Topic", topics)
         difficulty = st.selectbox("Difficulty", ["easy", "medium", "hard"], index=1)
-        num_q = st.slider("Number of questions", 3, 10, 5)
+        num_q = st.slider("Number of questions", 3, 20, 5)
         generate_clicked = st.button("Generate my quiz")
 
     if generate_clicked:

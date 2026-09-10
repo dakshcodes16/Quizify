@@ -110,7 +110,7 @@ def render(st):
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown('<h3 class="gradient-text">Generate a quiz from this material</h3>', unsafe_allow_html=True)
 
-    topics_list = [t["topic"] for t in extraction["concepts"]]
+    topics_list = ["All Topics (Full Material)"] + [t["topic"] for t in extraction["concepts"]]
     with card_container(st):
         col1, col2, col3 = st.columns(3)
         with col1:
@@ -118,7 +118,7 @@ def render(st):
         with col2:
             difficulty = st.selectbox("Difficulty", ["easy", "medium", "hard"], index=1)
         with col3:
-            num_q = st.slider("Number of questions", 3, 10, 5)
+            num_q = st.slider("Number of questions", 3, 20, 5)
 
         bloom = st.selectbox(
             "Bloom's taxonomy level",

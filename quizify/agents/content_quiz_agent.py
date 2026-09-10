@@ -109,10 +109,18 @@ Identify 3-8 distinct topics. Be specific and grounded only in the material prov
         difficulty = difficulty if difficulty in DIFFICULTIES else "medium"
         bloom_level = bloom_level if bloom_level in BLOOM_LEVELS else "understand"
 
-        retrieval_query = topic
-        if weak_concepts:
-            retrieval_query += " " + " ".join(weak_concepts)
-        context_chunks = self.vector_store.query_course_content(course_id, retrieval_query, n_results=5)
+        is_all_topics = topic.startswith("All Topics") or topic.lower() in ("all topics", "all topics (full material)", "all topics (comprehensive)")
+
+        if is_all_topics:
+            context_chunks = self.vector_store.get_course_chunks(course_id, max_chunks=8)
+            if not context_chunks:
+                context_chunks = self.vector_store.query_course_content(course_id, "overview concepts fundamentals summary", n_results=5)
+        else:
+            retrieval_query = topic
+            if weak_concepts:
+                retrieval_query += " " + " ".join(weak_concepts)
+            context_chunks = self.vector_store.query_course_content(course_id, retrieval_query, n_results=5)
+
         context = "\n---\n".join(context_chunks) if context_chunks else "(no retrieved context — generate from general knowledge of the topic)"
 
         focus_instruction = ""
@@ -121,6 +129,15 @@ Identify 3-8 distinct topics. Be specific and grounded only in the material prov
                 f"\nIMPORTANT: This student is weak in: {', '.join(weak_concepts)}. "
                 f"Prioritize questions that directly test these concepts."
             )
+
+        if is_all_topics:
+            scope_instruction = (
+                f"\nIMPORTANT SCOPE: This is a COMPREHENSIVE exam covering ALL topics and chapters across the entire uploaded course material. "
+                f"Ensure the questions are distributed evenly across the different topics and concepts present in the grounding context "
+                f"to test the full breadth of the material."
+            )
+        else:
+            scope_instruction = f"\nFocus specifically on the topic: {topic}."
 
         unique_questions = []
         attempts = 0
@@ -144,6 +161,7 @@ DIFFICULTY: {difficulty}
 BLOOM'S TAXONOMY LEVEL: {bloom_level}
 ALLOWED QUESTION TYPES: {', '.join(question_types)}
 NUMBER OF QUESTIONS TO GENERATE: {needed}
+{scope_instruction}
 {focus_instruction}
 {avoid_instruction}
 
